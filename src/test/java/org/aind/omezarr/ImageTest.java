@@ -20,9 +20,9 @@ public class ImageTest extends ExternalDatasetBase {
             return;
         }
 
-        OmeZarrGroup fileset = OmeZarrGroup.open(path);
+        OmeZarrGroup fileset = OmeZarrGroupFactory.open(path);
 
-        OmeZarrImage image = new OmeZarrImage(fileset.getAttributes().getMultiscales()[0].getDatasets().get(0), 0, 0, 0);
+        OmeZarrImage image = new OmeZarrImage(fileset.getDataset(0), 0, 0, 0);
 
         Raster raster = image.asRaster();
 

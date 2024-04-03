@@ -11,7 +11,7 @@ import java.nio.file.Paths;
 
 public class OmeZarrAttributes {
 
-    private OmeZarrGroup omeZarrGroup;
+    private OmeZarrDefaultGroup omeZarrGroup;
 
     private OmeZarrMultiscale[] multiscales;
 
@@ -37,11 +37,11 @@ public class OmeZarrAttributes {
         this.omero = omero;
     }
 
-    public OmeZarrGroup getOmeZarrGroup() {
+    public OmeZarrDefaultGroup getOmeZarrGroup() {
         return omeZarrGroup;
     }
 
-    public void setOmeZarrGroup(OmeZarrGroup omeZarrGroup) {
+    public void setOmeZarrGroup(OmeZarrDefaultGroup omeZarrGroup) {
         this.omeZarrGroup = omeZarrGroup;
     }
 

@@ -27,6 +27,8 @@ public class Main {
 
     private static Path TCZYX_SAMPLE_FILESET;
 
+    private static Path AIND_SAMPLE_DATA_ROOT;
+
     private static Path AIND_SAMPLE_DATASET;
 
     private static Path AIND_SAMPLE_OUTPUT;
@@ -40,9 +42,11 @@ public class Main {
 
         TCZYX_SAMPLE_FILESET = Paths.get(System.getProperty("TestSampleDir"), TCZYX_SAMPLE_NAME);
 
-        AIND_SAMPLE_DATASET = Paths.get(System.getProperty("AindSampleDir"));
+        AIND_SAMPLE_DATA_ROOT = Paths.get(System.getProperty("AindSampleDir"));
 
-        AIND_SAMPLE_OUTPUT = Paths.get(System.getProperty("AindOutputDir"));
+        AIND_SAMPLE_DATASET = Paths.get(System.getProperty("AindSampleDir"), "exaSPIM_609281.zarr");
+
+        AIND_SAMPLE_OUTPUT = Paths.get(System.getProperty("AindOutputDir"), "exaSPIM_609281.zarr");
 
         // readExample();
 
@@ -52,19 +56,21 @@ public class Main {
 
         // convertExample();
 
-        // tczyxStackExample();
+        tczyxStackExample();
 
         // testCompressorPerf();
 
-        testChunkForLocation();
+        // testChunkForLocation();
+
+        // testDistributedGroup();
     }
 
     private static void readExample() throws IOException, InvalidRangeException {
         Path path = YX_SAMPLE_FILESET;
 
-        OmeZarrGroup root = OmeZarrGroup.open(path);
+        OmeZarrGroup group = OmeZarrGroupFactory.open(path);
 
-        OmeZarrDataset dataset = root.getAttributes().getMultiscales()[0].getDatasets().get(0);
+        OmeZarrDataset dataset = group.getDataset(0);
 
         Instant start = Instant.now();
 
@@ -85,9 +91,9 @@ public class Main {
     private static void readImageExample() throws IOException, InvalidRangeException {
         Path path = TCZYX_SAMPLE_FILESET;
 
-        OmeZarrGroup fileset = OmeZarrGroup.open(path);
+        OmeZarrGroup group = OmeZarrGroupFactory.open(path);
 
-        OmeZarrDataset dataset = fileset.getAttributes().getMultiscales()[0].getDatasets().get(0);
+        OmeZarrDataset dataset = group.getDataset(0);
 
         OmeZarrImage image = new OmeZarrImage(dataset, 0, 0, 0);
 
@@ -101,9 +107,9 @@ public class Main {
     private static void tczyxStackExample() throws IOException {
         Path path = AIND_SAMPLE_DATASET;
 
-        OmeZarrGroup fileset = OmeZarrGroup.open(path);
+        OmeZarrGroup group = OmeZarrGroupFactory.open(path);
 
-        OmeZarrDataset dataset = fileset.getAttributes().getMultiscales()[0].getDatasets().get(7);
+        OmeZarrDataset dataset = group.getDataset(6);
 
         int[] shape = dataset.getRawShape();
 
@@ -213,10 +219,18 @@ public class Main {
     private static void testChunkForLocation() throws IOException {
         Path path = AIND_SAMPLE_DATASET;
 
-        OmeZarrGroup fileset = OmeZarrGroup.open(path);
+        OmeZarrGroup group = OmeZarrGroupFactory.open(path);
 
-        OmeZarrDataset dataset = fileset.getAttributes().getMultiscales()[0].getDatasets().get(6);
+        OmeZarrDataset dataset = group.getDataset(6);
 
         OmeZarrReadChunk chunk = dataset.readChunkForLocation(new OmeZarrValue(0, 0, 274.8593, 57.87916, 236.3077));
+    }
+
+    private static void testDistributedGroup() throws IOException {
+        Path path = AIND_SAMPLE_DATA_ROOT.resolve("SmartSPIM_689238.zarr");
+
+        OmeZarrGroup group = OmeZarrGroupFactory.open(path);
+
+        System.out.println(group);
     }
 }

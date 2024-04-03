@@ -19,7 +19,7 @@ public class OmeZarrMultiscale {
 
     private ArrayList<OmeZarrAxis> axes;
 
-    private ArrayList<OmeZarrDataset> datasets;
+    private ArrayList<OmeZarrDefaultDataset> datasets;
 
     private List<Integer> spatialIndices;
 
@@ -56,14 +56,14 @@ public class OmeZarrMultiscale {
                 .collect(Collectors.toList());
     }
 
-    public ArrayList<OmeZarrDataset> getDatasets() {
+    public ArrayList<OmeZarrDefaultDataset> getDatasets() {
         return datasets;
     }
 
-    public void setDatasets(ArrayList<OmeZarrDataset> datasets) {
+    public void setDatasets(ArrayList<OmeZarrDefaultDataset> datasets) {
         this.datasets = datasets;
 
-        for (OmeZarrDataset dataset : datasets) {
+        for (OmeZarrDefaultDataset dataset : datasets) {
             dataset.setMultiscale(this);
             dataset.setIndexGenerator(indexGenerator);
         }

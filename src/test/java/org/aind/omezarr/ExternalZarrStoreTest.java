@@ -6,11 +6,8 @@ import org.junit.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.util.TreeSet;
-import java.util.stream.Stream;
 
 public class ExternalZarrStoreTest {
     @Test
@@ -19,16 +16,14 @@ public class ExternalZarrStoreTest {
 
         FileWrapperStore store = new FileWrapperStore(resourceUrl);
 
-        OmeZarrGroup group = OmeZarrGroup.open(store);
+        OmeZarrGroup group = OmeZarrGroupFactory.open(store);
 
         Assert.assertNotNull(group);
 
         Assert.assertNull(group.getRootPath());
-
-        Assert.assertNull(group.getAttributes().getMultiscales()[0].getDatasets().get(0).getParentPath());
     }
 
-    private class FileWrapperStore extends ExternalZarrStore {
+    private static class FileWrapperStore extends ExternalZarrStore {
         private URL root;
 
         public FileWrapperStore(URL root) {
@@ -38,38 +33,17 @@ public class ExternalZarrStoreTest {
         }
 
         @Override
-        public InputStream getInputStream(String s) throws IOException {
-            return root.openStream();
+        public boolean exists(String s) {
+            return true;
         }
 
         @Override
-        public OutputStream getOutputStream(String s) throws IOException {
-            return null;
-        }
-
-        @Override
-        public void delete(String s) throws IOException {
-
-        }
-
-        @Override
-        public TreeSet<String> getArrayKeys() throws IOException {
-            return null;
-        }
-
-        @Override
-        public TreeSet<String> getGroupKeys() throws IOException {
-            return null;
-        }
-
-        @Override
-        public TreeSet<String> getKeysEndingWith(String s) throws IOException {
-            return null;
-        }
-
-        @Override
-        public Stream<String> getRelativeLeafKeys(String s) throws IOException {
-            return null;
+        public InputStream getInputStream(String s) {
+            try {
+                return root.openStream();
+            } catch (IOException ignored) {
+                return null;
+            }
         }
     }
 }

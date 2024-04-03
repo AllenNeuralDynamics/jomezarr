@@ -21,7 +21,7 @@ public class DatasetTest extends ExternalDatasetBase {
 
         ObjectMapper objectMapper = new ObjectMapper();
 
-        OmeZarrDataset dataset = objectMapper.readValue(jsonData, OmeZarrDataset.class);
+        OmeZarrDataset dataset = objectMapper.readValue(jsonData, OmeZarrDefaultDataset.class);
 
         Assert.assertEquals("0", dataset.getPath());
 
@@ -42,9 +42,9 @@ public class DatasetTest extends ExternalDatasetBase {
             return;
         }
 
-        OmeZarrGroup fileset = OmeZarrGroup.open(path);
+        OmeZarrGroup fileset = OmeZarrGroupFactory.open(path);
 
-        short[] data = fileset.getAttributes().getMultiscales()[0].getDatasets().get(0).readShort();
+        short[] data = fileset.getDataset(0).readShort();
 
         Assert.assertNotNull(data);
 
@@ -59,9 +59,9 @@ public class DatasetTest extends ExternalDatasetBase {
             return;
         }
 
-        OmeZarrGroup fileset = OmeZarrGroup.open(path);
+        OmeZarrGroup fileset = OmeZarrGroupFactory.open(path);
 
-        short[] data = fileset.getAttributes().getMultiscales()[0].getDatasets().get(0).readShort(0, 0, 0);
+        short[] data = fileset.getDataset(0).readShort(0, 0, 0);
 
         Assert.assertNotNull(data);
 

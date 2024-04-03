@@ -16,37 +16,53 @@ public class ExternalZarrStore implements Store {
         this.prefix = prefix;
     }
 
+    public String getPrefix() {
+        return prefix;
+    }
+
+    public ExternalZarrStore cloneWithPrefix(String prefix) {
+        return new ExternalZarrStore(prefix);
+    }
+
+    public boolean exists(String s) {
+        return false;
+    }
+
+    public String[] list(final String pathName) {
+        return new String[0];
+    }
+
     @Override
-    public InputStream getInputStream(String s) throws IOException {
+    public InputStream getInputStream(String s) {
         return null;
     }
 
     @Override
-    public OutputStream getOutputStream(String s) throws IOException {
+    public OutputStream getOutputStream(String s) {
         return null;
     }
 
     @Override
-    public void delete(String s) throws IOException {
+    public void delete(String s) {
     }
 
     @Override
-    public TreeSet<String> getArrayKeys() throws IOException {
+    public TreeSet<String> getArrayKeys() {
         return null;
     }
 
     @Override
-    public TreeSet<String> getGroupKeys() throws IOException {
+    public TreeSet<String> getGroupKeys() {
         return null;
     }
 
     @Override
-    public TreeSet<String> getKeysEndingWith(String s) throws IOException {
+    public TreeSet<String> getKeysEndingWith(String s) {
         return null;
     }
 
     @Override
-    public Stream<String> getRelativeLeafKeys(String s) throws IOException {
+    public Stream<String> getRelativeLeafKeys(String s) {
         return null;
     }
 }

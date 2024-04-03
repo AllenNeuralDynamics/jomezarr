@@ -20,9 +20,9 @@ public class ImageStackTest extends ExternalDatasetBase {
             return;
         }
 
-        OmeZarrGroup fileset = OmeZarrGroup.open(path);
+        OmeZarrGroup fileset = OmeZarrGroupFactory.open(path);
 
-        OmeZarrImageStack image = new OmeZarrImageStack(fileset.getAttributes().getMultiscales()[0].getDatasets().get(0));
+        OmeZarrImageStack image = new OmeZarrImageStack(fileset.getDataset(0));
 
         Raster[] slices = image.asSlices(0, 0, 2);
 
