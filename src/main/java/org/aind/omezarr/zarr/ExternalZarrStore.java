@@ -2,7 +2,6 @@ package org.aind.omezarr.zarr;
 
 import com.bc.zarr.storage.Store;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.TreeSet;

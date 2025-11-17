@@ -1,23 +1,34 @@
 package org.aind.omezarr;
 
 import com.bc.zarr.*;
+import com.bc.zarr.chunk.ZarrInputStreamAdapter;
 import org.aind.omezarr.image.AutoContrast;
 import org.aind.omezarr.image.OmeZarrImage;
 import org.aind.omezarr.image.TCZYXRasterZStack;
 import org.aind.omezarr.util.PerformanceMetrics;
+import org.aind.omezarr.zarr.Blosc2Compressor;
+import org.aind.omezarr.zarr.JBlosc2Dll;
+import org.aind.omezarr.zarr.ZarrProperties;
 import ucar.ma2.InvalidRangeException;
 
+import javax.imageio.stream.MemoryCacheImageInputStream;
+import javax.imageio.stream.MemoryCacheImageOutputStream;
 import java.awt.image.DataBuffer;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.ByteOrder;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static org.aind.omezarr.zarr.ZarrProperties.setBloscCompressorThreads;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 /**
  * Quick and dirty prototyping w/o setting up a test.
@@ -47,6 +58,27 @@ public class Main {
         AIND_SAMPLE_DATASET = Paths.get(System.getProperty("AindSampleDir"), "exaSPIM_609281.zarr");
 
         AIND_SAMPLE_OUTPUT = Paths.get(System.getProperty("AindOutputDir"), "exaSPIM_609281.zarr");
+        /*
+        System.out.printf("%s\n", JBlosc2Dll.blosc_get_version_string());
+        System.out.printf("%s\n", JBlosc2Dll.blosc2_get_version_string());
+        System.out.printf("%s\n", JBlosc2Dll.blosc_list_compressors());
+
+        ZarrProperties.setBloscCompressorThreads(2);
+
+        System.out.println(Arrays.toString(CompressorFactory.listRegisteredCompressorIds()));
+        System.out.println(CompressorFactory.listRegisteredCompressors());
+
+        CompressorFactory.registerCompressor("blosc", Blosc2Compressor.class);
+
+        System.out.println(Arrays.toString(CompressorFactory.listRegisteredCompressorIds()));
+        System.out.println(CompressorFactory.listRegisteredCompressors());
+
+        readJpeg2000();
+        */
+
+        writeRead_ZstdCompressor();
+
+        readOne();
 
         // readExample();
 
@@ -56,13 +88,85 @@ public class Main {
 
         // convertExample();
 
-        tczyxStackExample();
+        // tczyxStackExample();
 
         // testCompressorPerf();
 
         // testChunkForLocation();
 
         // testDistributedGroup();
+    }
+
+    private static void writeRead_ZstdCompressor() throws IOException {
+        final Compressor compressor = CompressorFactory.create("zstd");
+        final ByteOrder byteOrder = ByteOrder.BIG_ENDIAN;
+        final int[] input = {
+                100, 22, 100, 22, 22, 22, 100, 100, 100, 22, 100,
+                100, 22, 100, 22, 22, 22, 100, 100, 100, 22, 100,
+                100, 22, 100, 22, 22, 22, 100, 100, 100, 22, 100,
+                100, 22, 100, 22, 22, 22, 100, 100, 100, 22, 100,
+                100, 22, 100, 22, 22, 22, 100, 100, 100, 22, 100
+        };
+        final MemoryCacheImageOutputStream iis = new MemoryCacheImageOutputStream(new ByteArrayOutputStream());
+        iis.setByteOrder(byteOrder);
+        iis.writeInts(input, 0, input.length);
+        iis.seek(0);
+
+        ByteArrayOutputStream os;
+        ByteArrayInputStream is;
+
+        //write
+        os = new ByteArrayOutputStream();
+        compressor.compress(new ZarrInputStreamAdapter(iis), os);
+        final byte[] compressed = os.toByteArray();
+
+        //read
+        is = new ByteArrayInputStream(compressed);
+        os = new ByteArrayOutputStream();
+        compressor.uncompress(is, os);
+        final ByteArrayInputStream bais = new ByteArrayInputStream(os.toByteArray());
+        final MemoryCacheImageInputStream resultIis = new MemoryCacheImageInputStream(bais);
+        resultIis.setByteOrder(byteOrder);
+        final int[] uncompressed = new int[input.length];
+        resultIis.readFully(uncompressed, 0, uncompressed.length);
+
+        System.out.println(input[0]);
+        System.out.println(uncompressed[0]);
+    }
+
+    private static void readOne() throws IOException, InvalidRangeException {
+        OmeZarrGroup group = OmeZarrGroupFactory.open("E:\\aind\\test\\failed.zarr");
+
+        OmeZarrDataset dataset = group.getDataset(0);
+
+        OmeZarrImage image = new OmeZarrImage(dataset, 0, 0, 0);
+
+        DataBuffer buffer = image.toDataBuffer();
+
+        AutoContrast.apply(buffer);
+
+        System.out.printf(String.valueOf(buffer.getSize()));
+    }
+
+    private static void readJpeg2000() throws IOException, InvalidRangeException {
+        OmeZarrGroup group = OmeZarrGroupFactory.open("E:\\aind\\samples\\jp2-sample.zarr");
+
+        OmeZarrDataset dataset = group.getDataset(0);
+
+        Instant start = Instant.now();
+
+        short[] data = dataset.readShort();
+
+        Duration total = Duration.between(start, Instant.now());
+
+        System.out.printf("total duration: %s\n", total.toString());
+
+        java.util.List<Short> sh = IntStream.range(0, data.length).mapToObj(s -> data[s]).collect(Collectors.toList());
+
+        short min = Collections.min(sh);
+        short max = Collections.max(sh);
+
+        System.out.printf("min: %d, max: %d%n", min, max);
     }
 
     private static void readExample() throws IOException, InvalidRangeException {
