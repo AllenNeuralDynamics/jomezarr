@@ -1,5 +1,6 @@
 package org.aind.omezarr;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.aind.omezarr.util.InputStreamUtil;
 
@@ -59,6 +60,7 @@ public class OmeZarrAttributes {
 
     private static OmeZarrAttributes mapObjectFromBytes(byte[] bytes) throws IOException {
         ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
         return objectMapper.readValue(bytes, OmeZarrAttributes.class);
     }
